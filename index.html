@@ -14,19 +14,29 @@ iframe{position:fixed;inset:0;border:0;width:100%;height:100%}
 <body>
 <noscript>請開啟 JavaScript 才能使用本系統。</noscript>
 <script>
-/* 只有外框：系統本體與資料都在 Google。網址參數只放行 pc（1 班表、2 人資管理）與 v（頁面），其他一律不帶 */
+/* 只有外框：系統本體與資料都在 Google。參數只放行 pc（1 班表、2 人資管理）、v（頁面）；登入碼只收 # 後面的 t，讀完立刻從網址列拿掉 */
 (function () {
-  var q = new URLSearchParams(location.search), o = new URLSearchParams();
-  var pc = q.get('pc') || '', v = q.get('v') || '';
-  if (/^[12]$/.test(pc)) o.set('pc', pc);
-  if (/^[a-z]{1,12}$/.test(v)) o.set('v', v);
-  if (pc === '1') document.title = '新旺集瓷｜班表系統';
-  if (pc === '2') document.title = '新旺集瓷｜人資管理系統';
-  var f = document.createElement('iframe'), s = o.toString();
-  f.title = document.title;
-  f.allow = 'geolocation *; clipboard-write *; fullscreen *';
-  f.src = 'https://script.google.com/macros/s/AKfycbzCEZwKM5sQT4hwPG9HWdi2fhvyo91H0gh8Dgu1t04aP2UhaCzuRfYOwHo4LAZcDI3T/exec' + (s ? '?' + s : '');
-  document.body.appendChild(f);
+  var BASE = 'https://script.google.com/macros/s/AKfycbzCEZwKM5sQT4hwPG9HWdi2fhvyo91H0gh8Dgu1t04aP2UhaCzuRfYOwHo4LAZcDI3T/exec';
+  var f = null;
+  function open() {
+    var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), o = new URLSearchParams();
+    var pc = q.get('pc') || '', v = h.get('v') || q.get('v') || '', t = h.get('t') || '';
+    if (/^[A-Za-z0-9-]{1,64}$/.test(t)) o.set('t', t);
+    if (/^[12]$/.test(pc)) o.set('pc', pc);
+    if (/^[a-z]{1,12}$/.test(v)) o.set('v', v);
+    if (pc === '1') document.title = '新旺集瓷｜班表系統';
+    if (pc === '2') document.title = '新旺集瓷｜人資管理系統';
+    if (location.hash) history.replaceState(null, '', location.pathname + (/^[12]$/.test(pc) ? '?pc=' + pc : ''));
+    if (f) f.remove();
+    f = document.createElement('iframe');
+    var s = o.toString();
+    f.title = document.title;
+    f.allow = 'geolocation *; clipboard-write *; fullscreen *';
+    f.src = BASE + (s ? '?' + s : '');
+    document.body.appendChild(f);
+  }
+  addEventListener('hashchange', function () { if (location.hash) open(); });
+  open();
 })();
 </script>
 </body>
