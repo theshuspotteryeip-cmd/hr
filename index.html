@@ -17,6 +17,13 @@ iframe{position:fixed;inset:0;border:0;width:100%;height:100%}
 /* 只有外框：系統本體與資料都在 Google。參數只放行 pc（1 班表、2 人資管理）、v（頁面）；登入碼只收 # 後面的 t，讀完立刻從網址列拿掉 */
 (function () {
   var BASE = 'https://script.google.com/macros/s/AKfycbzCEZwKM5sQT4hwPG9HWdi2fhvyo91H0gh8Dgu1t04aP2UhaCzuRfYOwHo4LAZcDI3T/exec';
+  /* 圖文選單：?m=punch 這類先去 LINE 登入（手機會自動認人），登入完 LINE 帶 code 回到這頁 */
+  var SITE = 'https://theshuspotteryeip-cmd.github.io/hr/', LINE_ID = '2012925124';
+  var m = new URLSearchParams(location.search).get('m') || '';
+  if (/^[a-z]{1,12}$/.test(m)) {
+    location.replace('https://access.line.me/oauth2/v2.1/authorize?response_type=code&scope=openid&client_id=' + LINE_ID + '&redirect_uri=' + encodeURIComponent(SITE) + '&state=' + m);
+    return;
+  }
   var f = null;
   function open() {
     var q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.slice(1)), o = new URLSearchParams();
@@ -26,7 +33,12 @@ iframe{position:fixed;inset:0;border:0;width:100%;height:100%}
     if (/^[a-z]{1,12}$/.test(v)) o.set('v', v);
     if (pc === '1') document.title = '新旺集瓷｜班表系統';
     if (pc === '2') document.title = '新旺集瓷｜人資管理系統';
-    if (location.hash) history.replaceState(null, '', location.pathname + (/^[12]$/.test(pc) ? '?pc=' + pc : ''));
+    var code = q.get('code') || '', st = q.get('state') || '';
+    if (/^[A-Za-z0-9_-]{1,512}$/.test(code)) {
+      o = new URLSearchParams({ code: code, rd: 'g' });
+      if (/^[a-z]{1,12}$/.test(st)) o.set('state', st);
+    }
+    if (location.hash || code || q.get('error')) history.replaceState(null, '', location.pathname + (/^[12]$/.test(pc) ? '?pc=' + pc : ''));
     if (f) f.remove();
     f = document.createElement('iframe');
     var s = o.toString();
